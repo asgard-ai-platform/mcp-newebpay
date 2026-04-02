@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-newebpay"
+version = "0.1.0"
+description = "MCP Server for NewebPay (藍新金流) — AI-callable payment tools via Model Context Protocol"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "Asgard AI Platform", email = "dev@asgard.ai"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Office/Business :: Financial :: Point-Of-Sale",
+]
+
+dependencies = [
+    "requests>=2.31.0",
+    "mcp>=1.0.0",
+    "pycryptodome>=3.20.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/asgard-ai-platform/mcp-newebpay"
+Source = "https://github.com/asgard-ai-platform/mcp-newebpay"
+Issues = "https://github.com/asgard-ai-platform/mcp-newebpay/issues"
+
+[project.scripts]
+mcp-newebpay = "mcp_server:main"
+
+[tool.setuptools]
+py-modules = ["mcp_server", "app"]
+
+[tool.setuptools.packages.find]
+include = ["config*", "connectors*", "auth*", "tools*"]

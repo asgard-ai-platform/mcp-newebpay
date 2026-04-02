@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "newebpay": {
+      "command": "python",
+      "args": ["mcp_server.py"],
+      "cwd": "${PWD}",
+      "env": {
+        "PYTHONPATH": "${PWD}",
+        "NEWEBPAY_ENV": "${NEWEBPAY_ENV}",
+        "NEWEBPAY_NDNF_MERCHANT_ID": "${NEWEBPAY_NDNF_MERCHANT_ID}",
+        "NEWEBPAY_NDNF_HASH_KEY": "${NEWEBPAY_NDNF_HASH_KEY}",
+        "NEWEBPAY_NDNF_HASH_IV": "${NEWEBPAY_NDNF_HASH_IV}",
+        "NEWEBPAY_NDNP_MERCHANT_ID": "${NEWEBPAY_NDNP_MERCHANT_ID}",
+        "NEWEBPAY_NDNP_HASH_KEY": "${NEWEBPAY_NDNP_HASH_KEY}",
+        "NEWEBPAY_NDNP_HASH_IV": "${NEWEBPAY_NDNP_HASH_IV}"
+      }
+    }
+  }
+}
