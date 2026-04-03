@@ -1,5 +1,12 @@
 # MCP NewebPay
 
+[![PyPI version](https://img.shields.io/pypi/v/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
+[![Python](https://img.shields.io/pypi/pyversions/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub release](https://img.shields.io/github/v/release/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/releases)
+[![Publish to PyPI](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml/badge.svg)](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+
 Model Context Protocol server for [NewebPay (藍新金流)](https://www.newebpay.com/) — Taiwan's leading payment gateway. Exposes 8 payment APIs as AI-callable tools.
 
 [繁體中文](README.zh-TW.md)

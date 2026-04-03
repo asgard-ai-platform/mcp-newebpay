@@ -1,5 +1,12 @@
 # MCP NewebPay
 
+[![PyPI version](https://img.shields.io/pypi/v/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
+[![Python](https://img.shields.io/pypi/pyversions/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub release](https://img.shields.io/github/v/release/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/releases)
+[![Publish to PyPI](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml/badge.svg)](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
+
 [藍新金流 (NewebPay)](https://www.newebpay.com/) 的 Model Context Protocol 伺服器 — 台灣領先的第三方支付平台。將 8 支支付 API 轉為 AI 可呼叫的工具。
 
 [English](README.md)
