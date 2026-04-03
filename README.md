@@ -110,9 +110,16 @@ Once the MCP server is running and connected to your AI assistant, you can inter
 
 ### Create Payment
 
-> "Help me create a credit card payment for order A20250403001, amount NT$350, item: Annual membership"
+**You:** "Help me create a credit card payment for order A20250403001, amount NT$350, item: Annual membership"
 
-The tool returns encrypted form data for browser redirect to NewebPay's payment page:
+**AI:** I've generated the payment form for order A20250403001. Here are the details:
+- Amount: NT$350
+- Payment page URL: `https://ccore.newebpay.com/MPG/mpg_gateway`
+
+Please open the following URL in a browser to complete the payment. The customer will be redirected to NewebPay's secure payment page to enter their card details.
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -125,10 +132,30 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
+
+---
 
 ### Query Transaction
 
-> "Check the status of order mcp1775195782, the amount was NT$100"
+**You:** "Has order mcp1775195782 been paid? The amount was NT$100"
+
+**AI:** Yes, order **mcp1775195782** has been paid successfully. Here's a summary:
+
+| Item | Detail |
+|------|--------|
+| Status | Paid (TradeStatus: 1) |
+| Amount | NT$100 |
+| Payment Method | Credit Card (CREDIT) |
+| Card | 400022******1111 |
+| Auth Code | 114493 |
+| Acquiring Bank | KGI (凱基銀行) |
+| Close Status | Settled (3) |
+| Refund Status | None (0) |
+| Trade No | 26040313563142518 |
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -151,10 +178,22 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
+
+---
 
 ### Close (Settle)
 
-> "Request a close for order demo1775199586, amount NT$200"
+**You:** "Request a close for order demo1775199586, amount NT$200"
+
+**AI:** Done! The close (settle) request for order **demo1775199586** has been submitted successfully.
+
+- Amount: NT$200
+- Trade No: 26040315000942606
+- The funds will be settled to your account on the next business cycle.
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -168,10 +207,22 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
+
+---
 
 ### Cancel Authorization
 
-> "Cancel the credit card authorization for order canc1775199618, amount NT$150"
+**You:** "Cancel the credit card authorization for order canc1775199618, amount NT$150"
+
+**AI:** The credit card authorization for order **canc1775199618** has been cancelled.
+
+- Amount: NT$150
+- Trade No: 26040315002642607
+- The hold on the customer's credit card has been released.
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -185,10 +236,22 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
+
+---
 
 ### Modify Recurring Payment
 
-> "Change the recurring amount to NT$149 for mandate P260403144725zl3MVV"
+**You:** "Change the recurring amount to NT$149 for mandate P260403144725zl3MVV"
+
+**AI:** The recurring mandate **P260403144725zl3MVV** has been updated:
+
+- New amount per period: **NT$149**
+- Next billing date: **2026-04-05**
+- The updated amount will take effect starting from the next billing cycle.
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -203,10 +266,20 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
+
+---
 
 ### Suspend Recurring Payment
 
-> "Pause the recurring mandate P260403144725zl3MVV for order per1775198836"
+**You:** "Pause the recurring mandate P260403144725zl3MVV"
+
+**AI:** The recurring mandate **P260403144725zl3MVV** has been paused. No further charges will be made until you resume it.
+
+To resume, just say: *"Resume mandate P260403144725zl3MVV"*
+
+<details>
+<summary>Raw API Response</summary>
 
 ```json
 {
@@ -219,6 +292,7 @@ The tool returns encrypted form data for browser redirect to NewebPay's payment 
   }
 }
 ```
+</details>
 
 ## Project Structure
 
