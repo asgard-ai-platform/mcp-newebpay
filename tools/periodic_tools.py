@@ -44,15 +44,15 @@ def create_period_payment(
         "PeriodTimes": str(period_times),
         "PayerEmail": payer_email,
     }
-    if return_url is not None:
+    if isinstance(return_url, str):
         params["ReturnURL"] = return_url
-    if notify_url is not None:
+    if isinstance(notify_url, str):
         params["NotifyURL"] = notify_url
-    if back_url is not None:
+    if isinstance(back_url, str):
         params["BackURL"] = back_url
-    if period_firstdate is not None:
+    if isinstance(period_firstdate, str):
         params["PeriodFirstdate"] = period_firstdate
-    if period_memo is not None:
+    if isinstance(period_memo, str):
         params["PeriodMemo"] = period_memo
 
     return newebpay_form_ndnp("period_create", params)
@@ -95,15 +95,15 @@ def alter_period_content(
         "PeriodNo": period_no,
         "AlterAmt": str(amt),
     }
-    if period_type is not None:
+    if isinstance(period_type, str):
         params["PeriodType"] = period_type
-    if period_point is not None:
+    if isinstance(period_point, str):
         params["PeriodPoint"] = period_point
-    if period_times is not None:
+    if isinstance(period_times, int):
         params["PeriodTimes"] = str(period_times)
-    if extday is not None:
+    if isinstance(extday, str):
         params["Extday"] = extday
-    if notify_url is not None:
+    if isinstance(notify_url, str):
         params["NotifyURL"] = notify_url
 
     return newebpay_post_ndnp("period_alter_amt", params)

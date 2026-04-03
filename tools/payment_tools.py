@@ -39,25 +39,25 @@ def create_mpg_payment(
         "Amt": str(amt),
         "ItemDesc": item_desc,
     }
-    if email is not None:
+    if isinstance(email, str):
         params["Email"] = email
-    if credit is not None:
+    if isinstance(credit, int):
         params["CREDIT"] = str(credit)
-    if webatm is not None:
+    if isinstance(webatm, int):
         params["WEBATM"] = str(webatm)
-    if vacc is not None:
+    if isinstance(vacc, int):
         params["VACC"] = str(vacc)
-    if cvs is not None:
+    if isinstance(cvs, int):
         params["CVS"] = str(cvs)
-    if barcode is not None:
+    if isinstance(barcode, int):
         params["BARCODE"] = str(barcode)
-    if linepay is not None:
+    if isinstance(linepay, int):
         params["LINEPAY"] = str(linepay)
-    if return_url is not None:
+    if isinstance(return_url, str):
         params["ReturnURL"] = return_url
-    if notify_url is not None:
+    if isinstance(notify_url, str):
         params["NotifyURL"] = notify_url
-    if client_back_url is not None:
+    if isinstance(client_back_url, str):
         params["ClientBackURL"] = client_back_url
 
     return newebpay_form_ndnf("mpg_gateway", params)
@@ -114,7 +114,7 @@ def close_refund(
         "IndexType": str(index_type),
         "CloseType": str(close_type),
     }
-    if cancel is not None:
+    if isinstance(cancel, int):
         params["Cancel"] = str(cancel)
 
     return newebpay_post_ndnf("close_refund", params)

@@ -273,7 +273,25 @@ def newebpay_post_ndnp(endpoint_key: str, post_params: dict) -> dict:
             endpoint=endpoint_key,
         )
 
-    return parse_response(response.text, hash_key, hash_iv, encrypted_key="period")
+    try:
+        data = response.json()
+    except json.JSONDecodeError:
+        data = {"raw": response.text}
+
+    # Decrypt the "period" field if present
+    if "period" in data and data["period"]:
+        try:
+            decrypted = aes_decrypt(data["period"], hash_key, hash_iv)
+            try:
+                data["DecryptedData"] = json.loads(decrypted)
+            except json.JSONDecodeError:
+                data["DecryptedData"] = dict(
+                    item.split("=", 1) for item in decrypted.split("&") if "=" in item
+                )
+        except (ValueError, Exception):
+            data["DecryptedData"] = {"raw_period": data["period"]}
+
+    return data.get("DecryptedData", data)
 
 
 def newebpay_query(trade_params: dict, version: str = "2.0") -> dict:
