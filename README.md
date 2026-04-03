@@ -108,45 +108,117 @@ This project includes `.mcp.json` for auto-discovery. Add to your Claude Code co
 
 Once the MCP server is running and connected to your AI assistant, you can interact with NewebPay using natural language:
 
-### Payment
+### Create Payment
 
 > "Help me create a credit card payment for order A20250403001, amount NT$350, item: Annual membership"
 
-> "Create a payment for NT$1,200, enable both credit card and ATM transfer, notify me at https://myshop.com/notify when done"
+The tool returns encrypted form data for browser redirect to NewebPay's payment page:
 
-### Query
+```json
+{
+  "url": "https://ccore.newebpay.com/MPG/mpg_gateway",
+  "form_data": {
+    "MerchantID": "MS358668323",
+    "TradeInfo": "04ac744434c76218dd6ba52b78da433f...",
+    "TradeSha": "EFCFC9E418A8DCBE49370897FA4FCFFA...",
+    "Version": "2.0"
+  }
+}
+```
 
-> "Check the status of order A20250403001, the amount was NT$350"
+### Query Transaction
 
-> "Has order A20250403001 been paid? What payment method was used?"
+> "Check the status of order mcp1775195782, the amount was NT$100"
 
-### Refund & Close
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "查詢成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 100,
+    "TradeNo": "26040313563142518",
+    "MerchantOrderNo": "mcp1775195782",
+    "TradeStatus": "1",
+    "PaymentType": "CREDIT",
+    "RespondCode": "00",
+    "Auth": "114493",
+    "Card6No": "400022",
+    "Card4No": "1111",
+    "AuthBank": "KGI",
+    "CloseStatus": "3",
+    "BackStatus": "0"
+  }
+}
+```
 
-> "Request a close (settle) for trade number 26040313563142518, amount NT$350"
+### Close (Settle)
 
-> "Refund NT$200 from order A20250403001"
+> "Request a close for order demo1775199586, amount NT$200"
 
-> "Cancel the pending refund request for trade 26040313563142518"
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "請款資料新增成功_模擬信用卡請款成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 200,
+    "MerchantOrderNo": "demo1775199586",
+    "TradeNo": "26040315000942606"
+  }
+}
+```
 
 ### Cancel Authorization
 
-> "Cancel the credit card authorization for order A20250403001, amount NT$350"
+> "Cancel the credit card authorization for order canc1775199618, amount NT$150"
 
-### Recurring Payment
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "放棄授權成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 150,
+    "MerchantOrderNo": "canc1775199618",
+    "TradeNo": "26040315002642607"
+  }
+}
+```
 
-> "Set up a monthly subscription of NT$99, billing on the 5th of each month, 12 periods total, payer email: user@example.com"
-
-> "Pause the recurring mandate P260403144725zl3MVV for order SUB20250401"
+### Modify Recurring Payment
 
 > "Change the recurring amount to NT$149 for mandate P260403144725zl3MVV"
 
-> "Resume the paused mandate P260403144725zl3MVV"
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "定期定額委託單修改成功！",
+  "Result": {
+    "MerOrderNo": "per1775198836",
+    "PeriodNo": "P260403144725zl3MVV",
+    "AlterAmt": "149",
+    "NewNextAmt": "149",
+    "NewNextTime": "2026-04-05"
+  }
+}
+```
 
-> "Terminate mandate P260403144725zl3MVV permanently"
+### Suspend Recurring Payment
 
-### E-wallet Refund
+> "Pause the recurring mandate P260403144725zl3MVV for order per1775198836"
 
-> "Refund the LINE Pay transaction 26040300001234567, amount NT$500"
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "定期定額委託單暫停成功",
+  "Result": {
+    "MerOrderNo": "per1775198836",
+    "PeriodNo": "P260403144725zl3MVV",
+    "AlterType": "suspend"
+  }
+}
+```
 
 ## Project Structure
 

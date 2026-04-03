@@ -112,41 +112,113 @@ MCP Server 啟動並連接 AI 助手後，你可以用自然語言操作藍新�
 
 > 「幫我建立一筆信用卡交易，訂單編號 A20250403001，金額 350 元，品項：年費會員」
 
-> 「建立一筆 1,200 元的交易，同時開啟信用卡和 ATM 轉帳，付款完成通知 https://myshop.com/notify」
+回傳加密表單資料，供瀏覽器跳轉到藍新付款頁面：
+
+```json
+{
+  "url": "https://ccore.newebpay.com/MPG/mpg_gateway",
+  "form_data": {
+    "MerchantID": "MS358668323",
+    "TradeInfo": "04ac744434c76218dd6ba52b78da433f...",
+    "TradeSha": "EFCFC9E418A8DCBE49370897FA4FCFFA...",
+    "Version": "2.0"
+  }
+}
+```
 
 ### 查詢交易
 
-> 「幫我查一下訂單 A20250403001 的狀態，金額是 350 元」
+> 「幫我查一下訂單 mcp1775195782 的狀態，金額是 100 元」
 
-> 「訂單 A20250403001 付款了嗎？用什麼方式付的？」
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "查詢成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 100,
+    "TradeNo": "26040313563142518",
+    "MerchantOrderNo": "mcp1775195782",
+    "TradeStatus": "1",
+    "PaymentType": "CREDIT",
+    "RespondCode": "00",
+    "Auth": "114493",
+    "Card6No": "400022",
+    "Card4No": "1111",
+    "AuthBank": "KGI",
+    "CloseStatus": "3",
+    "BackStatus": "0"
+  }
+}
+```
 
-### 請款與退款
+### 請款
 
-> 「幫我對交易序號 26040313563142518 請款，金額 350 元」
+> 「幫我對訂單 demo1775199586 請款，金額 200 元」
 
-> 「訂單 A20250403001 要退款 200 元」
-
-> 「取消交易 26040313563142518 的退款申請」
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "請款資料新增成功_模擬信用卡請款成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 200,
+    "MerchantOrderNo": "demo1775199586",
+    "TradeNo": "26040315000942606"
+  }
+}
+```
 
 ### 取消授權
 
-> 「取消訂單 A20250403001 的信用卡授權，金額 350 元」
+> 「取消訂單 canc1775199618 的信用卡授權，金額 150 元」
 
-### 定期定額
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "放棄授權成功",
+  "Result": {
+    "MerchantID": "MS358668323",
+    "Amt": 150,
+    "MerchantOrderNo": "canc1775199618",
+    "TradeNo": "26040315002642607"
+  }
+}
+```
 
-> 「建立一個月扣 99 元的訂閱，每月 5 號扣款，共 12 期，付款人信箱 user@example.com」
-
-> 「暫停委託單 P260403144725zl3MVV，訂單編號 SUB20250401」
+### 修改定期定額
 
 > 「把委託單 P260403144725zl3MVV 的金額改成 149 元」
 
-> 「恢復委託單 P260403144725zl3MVV 的扣款」
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "定期定額委託單修改成功！",
+  "Result": {
+    "MerOrderNo": "per1775198836",
+    "PeriodNo": "P260403144725zl3MVV",
+    "AlterAmt": "149",
+    "NewNextAmt": "149",
+    "NewNextTime": "2026-04-05"
+  }
+}
+```
 
-> 「永久終止委託單 P260403144725zl3MVV」
+### 暫停定期定額
 
-### 電子錢包退款
+> 「暫停委託單 P260403144725zl3MVV，訂單編號 per1775198836」
 
-> 「退款 LINE Pay 交易 26040300001234567，金額 500 元」
+```json
+{
+  "Status": "SUCCESS",
+  "Message": "定期定額委託單暫停成功",
+  "Result": {
+    "MerOrderNo": "per1775198836",
+    "PeriodNo": "P260403144725zl3MVV",
+    "AlterType": "suspend"
+  }
+}
+```
 
 ## 專案結構
 
