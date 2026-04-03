@@ -104,6 +104,50 @@ This project includes `.mcp.json` for auto-discovery. Add to your Claude Code co
 }
 ```
 
+## Usage Examples
+
+Once the MCP server is running and connected to your AI assistant, you can interact with NewebPay using natural language:
+
+### Payment
+
+> "Help me create a credit card payment for order A20250403001, amount NT$350, item: Annual membership"
+
+> "Create a payment for NT$1,200, enable both credit card and ATM transfer, notify me at https://myshop.com/notify when done"
+
+### Query
+
+> "Check the status of order A20250403001, the amount was NT$350"
+
+> "Has order A20250403001 been paid? What payment method was used?"
+
+### Refund & Close
+
+> "Request a close (settle) for trade number 26040313563142518, amount NT$350"
+
+> "Refund NT$200 from order A20250403001"
+
+> "Cancel the pending refund request for trade 26040313563142518"
+
+### Cancel Authorization
+
+> "Cancel the credit card authorization for order A20250403001, amount NT$350"
+
+### Recurring Payment
+
+> "Set up a monthly subscription of NT$99, billing on the 5th of each month, 12 periods total, payer email: user@example.com"
+
+> "Pause the recurring mandate P260403144725zl3MVV for order SUB20250401"
+
+> "Change the recurring amount to NT$149 for mandate P260403144725zl3MVV"
+
+> "Resume the paused mandate P260403144725zl3MVV"
+
+> "Terminate mandate P260403144725zl3MVV permanently"
+
+### E-wallet Refund
+
+> "Refund the LINE Pay transaction 26040300001234567, amount NT$500"
+
 ## Project Structure
 
 ```
