@@ -77,38 +77,42 @@ def query_trade(
 
 @mcp.tool()
 def cancel_authorization(
-    trade_no: str = Field(description="NewebPay trade number or merchant order number"),
     amt: int = Field(description="Authorization amount to cancel in TWD"),
-    index_type: int = Field(default=1, description="1=NewebPay trade number (default), 2=merchant order number"),
+    merchant_order_no: Optional[str] = Field(default=None, description="Merchant order number (use with index_type=1)"),
+    trade_no: Optional[str] = Field(default=None, description="NewebPay trade number (use with index_type=2)"),
+    index_type: int = Field(default=1, description="1=use merchant order number (default), 2=use NewebPay trade number"),
 ) -> dict:
     """Cancel a credit card authorization that has not been closed yet."""
     return newebpay_post_ndnf("cancel_auth", {
         "RespondType": "JSON",
         "Version": "1.0",
-        "TimeStamp": str(int(time.time())),
-        "TradeNo": trade_no,
         "Amt": str(amt),
+        "MerchantOrderNo": merchant_order_no or "",
+        "TradeNo": trade_no or "",
+        "TimeStamp": str(int(time.time())),
         "IndexType": str(index_type),
     })
 
 
 @mcp.tool()
 def close_refund(
-    trade_no: str = Field(description="NewebPay trade number or merchant order number"),
     amt: int = Field(description="Amount to close or refund in TWD"),
     close_type: int = Field(description="1=request close (請款), 2=request refund (退款)"),
+    merchant_order_no: Optional[str] = Field(default=None, description="Merchant order number (use with index_type=1)"),
+    trade_no: Optional[str] = Field(default=None, description="NewebPay trade number (use with index_type=2)"),
+    index_type: int = Field(default=1, description="1=use merchant order number (default), 2=use NewebPay trade number"),
     cancel: Optional[int] = Field(default=None, description="Set to 1 to cancel a pending close/refund request"),
-    index_type: int = Field(default=1, description="1=NewebPay trade number (default), 2=merchant order number"),
 ) -> dict:
     """Request close, refund, cancel close, or cancel refund for a credit card transaction."""
     params = {
         "RespondType": "JSON",
-        "Version": "1.0",
-        "TimeStamp": str(int(time.time())),
-        "TradeNo": trade_no,
+        "Version": "1.1",
         "Amt": str(amt),
-        "CloseType": str(close_type),
+        "MerchantOrderNo": merchant_order_no or "",
+        "TradeNo": trade_no or "",
+        "TimeStamp": str(int(time.time())),
         "IndexType": str(index_type),
+        "CloseType": str(close_type),
     }
     if cancel is not None:
         params["Cancel"] = str(cancel)

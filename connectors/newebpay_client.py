@@ -11,6 +11,12 @@ from Crypto.Util.Padding import pad, unpad
 from auth.newebpay import get_ndnf_credentials, get_ndnp_credentials
 from config.settings import get_url
 
+REQUEST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Content-Type": "application/x-www-form-urlencoded",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
+
 
 class NewebPayAPIError(Exception):
     """Custom exception for NewebPay API errors."""
@@ -196,35 +202,31 @@ def newebpay_form_ndnp(endpoint_key: str, post_params: dict) -> dict:
     }
 
 
-def newebpay_post_ndnf(endpoint_key: str, trade_params: dict, version: str = "2.0") -> dict:
-    """POST to an NDNF (online transaction) API.
+def newebpay_post_ndnf(endpoint_key: str, trade_params: dict) -> dict:
+    """POST to an NDNF backend API (cancel, close/refund, e-wallet refund).
 
-    Payload format: MerchantID, TradeInfo (AES), TradeSha (SHA256), Version.
+    Payload format: MerchantID_, PostData_ (AES only, same as NDNP).
+    Uses NDNF credentials.
 
     Args:
         endpoint_key: Key from ENDPOINTS dict.
         trade_params: Trade parameters to encrypt.
-        version: API version string.
 
     Returns:
-        Parsed and decrypted response dict.
+        Parsed response dict.
     """
     merchant_id, hash_key, hash_iv = get_ndnf_credentials()
-    trade_params["MerchantID"] = merchant_id
 
     query_string = urlencode(trade_params)
-    trade_info = aes_encrypt(query_string, hash_key, hash_iv)
-    trade_sha = sha256_hash(trade_info, hash_key, hash_iv)
+    post_data = aes_encrypt(query_string, hash_key, hash_iv)
 
     url = get_url(endpoint_key)
     form_data = {
-        "MerchantID": merchant_id,
-        "TradeInfo": trade_info,
-        "TradeSha": trade_sha,
-        "Version": version,
+        "MerchantID_": merchant_id,
+        "PostData_": post_data,
     }
 
-    response = requests.post(url, data=form_data, timeout=60)
+    response = requests.post(url, data=form_data, headers=REQUEST_HEADERS, timeout=60)
 
     if response.status_code >= 400:
         raise NewebPayAPIError(
@@ -233,7 +235,10 @@ def newebpay_post_ndnf(endpoint_key: str, trade_params: dict, version: str = "2.
             endpoint=endpoint_key,
         )
 
-    return parse_response(response.text, hash_key, hash_iv, encrypted_key="TradeInfo")
+    try:
+        return response.json()
+    except json.JSONDecodeError:
+        return {"raw": response.text}
 
 
 def newebpay_post_ndnp(endpoint_key: str, post_params: dict) -> dict:
@@ -259,7 +264,7 @@ def newebpay_post_ndnp(endpoint_key: str, post_params: dict) -> dict:
         "PostData_": post_data,
     }
 
-    response = requests.post(url, data=form_data, timeout=60)
+    response = requests.post(url, data=form_data, headers=REQUEST_HEADERS, timeout=60)
 
     if response.status_code >= 400:
         raise NewebPayAPIError(
@@ -294,7 +299,7 @@ def newebpay_query(trade_params: dict, version: str = "2.0") -> dict:
     params["CheckValue"] = check_value(params, hash_key, hash_iv)
 
     url = get_url("trade_query")
-    response = requests.post(url, data=params, timeout=60)
+    response = requests.post(url, data=params, headers=REQUEST_HEADERS, timeout=60)
 
     if response.status_code >= 400:
         raise NewebPayAPIError(
