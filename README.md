@@ -1,11 +1,14 @@
 # MCP NewebPay
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
-[![Python](https://img.shields.io/pypi/pyversions/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
+[![Python versions](https://img.shields.io/pypi/pyversions/mcp-newebpay)](https://pypi.org/project/mcp-newebpay/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/stargazers)
+[![GitHub issues](https://img.shields.io/github/issues/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/issues)
+[![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/commits/main)
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![GitHub release](https://img.shields.io/github/v/release/asgard-ai-platform/mcp-newebpay)](https://github.com/asgard-ai-platform/mcp-newebpay/releases)
 [![Publish to PyPI](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml/badge.svg)](https://github.com/asgard-ai-platform/mcp-newebpay/actions/workflows/publish.yml)
-[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 
 Model Context Protocol server for [NewebPay (藍新金流)](https://www.newebpay.com/) — Taiwan's leading payment gateway. Exposes 8 payment APIs as AI-callable tools.
 
@@ -13,42 +16,22 @@ Model Context Protocol server for [NewebPay (藍新金流)](https://www.newebpay
 
 Part of the [Asgard AI Platform](https://github.com/asgard-ai-platform) open-source ecosystem.
 
-## Features
+## What This Does
 
 - **8 payment tools** covering payment creation, transaction queries, refunds, and recurring payment management
 - **AES-256-CBC encryption** built-in — handles NewebPay's encryption/decryption protocol automatically
 - **Test/Production switch** — single env var to toggle between sandbox and live environments
 - **stdio JSON-RPC 2.0** — standard MCP transport
 
-## Tools
-
-### Payment (NDNF — Online Transaction)
-
-| Tool | API | Description |
-|------|-----|-------------|
-| `create_mpg_payment` | NPA-F01 | Create a payment and return encrypted form data for browser redirect |
-| `query_trade` | NPA-B02 | Query single transaction status, payment and refund details |
-| `cancel_authorization` | NPA-B01 | Cancel credit card authorization |
-| `close_refund` | NPA-B031~34 | Request close, refund, cancel close, or cancel refund |
-| `ewallet_refund` | NPA-B06 | Refund e-wallet payments (LINE Pay, Taiwan Pay, etc.) |
-
-### Recurring Payment (NDNP — Credit Card Periodic Payment)
-
-| Tool | API | Description |
-|------|-----|-------------|
-| `create_period_payment` | NPA-B05 | Create a recurring mandate and return encrypted form data for browser redirect |
-| `alter_period_status` | NPA-B051 | Suspend, terminate, or restart a recurring mandate |
-| `alter_period_content` | NPA-B052 | Modify mandate amount, billing cycle, or expiry |
-
 ## Quick Start
 
-### Install from PyPI
+### Install
 
 ```bash
 pip install mcp-newebpay
 ```
 
-### Or clone and install locally
+Or clone and install locally:
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-newebpay.git
@@ -86,9 +69,17 @@ Environment variables (configure only what you need):
 python mcp_server.py
 ```
 
-### Claude Code Integration
+### Use with Claude Code
 
-This project includes `.mcp.json` for auto-discovery. Add to your Claude Code config:
+Add the server via the Claude CLI:
+
+```bash
+claude mcp add --transport stdio newebpay -e NEWEBPAY_ENV=test -e NEWEBPAY_NDNF_MERCHANT_ID=your-ndnf-merchant-id -e NEWEBPAY_NDNF_HASH_KEY=your-ndnf-hash-key -e NEWEBPAY_NDNF_HASH_IV=your-ndnf-hash-iv -- mcp-newebpay
+```
+
+Add the `NEWEBPAY_NDNP_*` variables the same way if you use the recurring payment tools. Get the merchant ID, Hash Key and Hash IV from the NewebPay merchant admin.
+
+From a source checkout, this project includes `.mcp.json` for auto-discovery. Add to your Claude Code config:
 
 ```json
 {
@@ -99,17 +90,60 @@ This project includes `.mcp.json` for auto-discovery. Add to your Claude Code co
       "cwd": "/path/to/mcp-newebpay",
       "env": {
         "NEWEBPAY_ENV": "test",
-        "NEWEBPAY_NDNF_MERCHANT_ID": "your_ndnf_merchant_id",
-        "NEWEBPAY_NDNF_HASH_KEY": "your_ndnf_hash_key",
-        "NEWEBPAY_NDNF_HASH_IV": "your_ndnf_hash_iv",
-        "NEWEBPAY_NDNP_MERCHANT_ID": "your_ndnp_merchant_id",
-        "NEWEBPAY_NDNP_HASH_KEY": "your_ndnp_hash_key",
-        "NEWEBPAY_NDNP_HASH_IV": "your_ndnp_hash_iv"
+        "NEWEBPAY_NDNF_MERCHANT_ID": "your-ndnf-merchant-id",
+        "NEWEBPAY_NDNF_HASH_KEY": "your-ndnf-hash-key",
+        "NEWEBPAY_NDNF_HASH_IV": "your-ndnf-hash-iv",
+        "NEWEBPAY_NDNP_MERCHANT_ID": "your-ndnp-merchant-id",
+        "NEWEBPAY_NDNP_HASH_KEY": "your-ndnp-hash-key",
+        "NEWEBPAY_NDNP_HASH_IV": "your-ndnp-hash-iv"
       }
     }
   }
 }
 ```
+
+### Use with Claude Desktop
+
+Add to your `claude_desktop_config.json` (after `pip install mcp-newebpay`):
+
+```json
+{
+  "mcpServers": {
+    "newebpay": {
+      "command": "mcp-newebpay",
+      "env": {
+        "NEWEBPAY_ENV": "test",
+        "NEWEBPAY_NDNF_MERCHANT_ID": "your-ndnf-merchant-id",
+        "NEWEBPAY_NDNF_HASH_KEY": "your-ndnf-hash-key",
+        "NEWEBPAY_NDNF_HASH_IV": "your-ndnf-hash-iv",
+        "NEWEBPAY_NDNP_MERCHANT_ID": "your-ndnp-merchant-id",
+        "NEWEBPAY_NDNP_HASH_KEY": "your-ndnp-hash-key",
+        "NEWEBPAY_NDNP_HASH_IV": "your-ndnp-hash-iv"
+      }
+    }
+  }
+}
+```
+
+## Tools (8)
+
+### Payment (NDNF — Online Transaction)
+
+| Tool | API | Description |
+|------|-----|-------------|
+| `create_mpg_payment` | NPA-F01 | Create a payment and return encrypted form data for browser redirect |
+| `query_trade` | NPA-B02 | Query single transaction status, payment and refund details |
+| `cancel_authorization` | NPA-B01 | Cancel credit card authorization |
+| `close_refund` | NPA-B031~34 | Request close, refund, cancel close, or cancel refund |
+| `ewallet_refund` | NPA-B06 | Refund e-wallet payments (LINE Pay, Taiwan Pay, etc.) |
+
+### Recurring Payment (NDNP — Credit Card Periodic Payment)
+
+| Tool | API | Description |
+|------|-----|-------------|
+| `create_period_payment` | NPA-B05 | Create a recurring mandate and return encrypted form data for browser redirect |
+| `alter_period_status` | NPA-B051 | Suspend, terminate, or restart a recurring mandate |
+| `alter_period_content` | NPA-B052 | Modify mandate amount, billing cycle, or expiry |
 
 ## Usage Examples
 
