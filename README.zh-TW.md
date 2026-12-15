@@ -20,35 +20,15 @@
 - **測試/正式環境切換** — 單一環境變數即可切換 sandbox 與正式環境
 - **stdio JSON-RPC 2.0** — 標準 MCP 傳輸協定
 
-## 工具列表
-
-### 支付工具 (NDNF — 線上交易)
-
-| 工具 | API | 說明 |
-|------|-----|------|
-| `create_mpg_payment` | NPA-F01 | 建立交易，回傳加密表單資料供瀏覽器跳轉 |
-| `query_trade` | NPA-B02 | 查詢單筆交易狀態、付款及退款詳情 |
-| `cancel_authorization` | NPA-B01 | 取消信用卡授權 |
-| `close_refund` | NPA-B031~34 | 請款、退款、取消請款、取消退款 |
-| `ewallet_refund` | NPA-B06 | 電子錢包退款 (LINE Pay、台灣 Pay 等) |
-
-### 定期定額工具 (NDNP — 信用卡定期定額)
-
-| 工具 | API | 說明 |
-|------|-----|------|
-| `create_period_payment` | NPA-B05 | 建立定期定額委託，回傳加密表單資料供瀏覽器跳轉 |
-| `alter_period_status` | NPA-B051 | 暫停、終止或重新啟用委託 |
-| `alter_period_content` | NPA-B052 | 修改委託金額、扣款週期或到期日 |
-
 ## 快速開始
 
-### 從 PyPI 安裝
+### 安裝
 
 ```bash
 pip install mcp-newebpay
 ```
 
-### 或 clone 並本地安裝
+或 clone 後在本機安裝：
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-newebpay.git
@@ -61,24 +41,24 @@ uv pip install -e .
 
 ```bash
 cp .env.example .env
-# 編輯 .env 填入藍新金流憑證
+# Edit .env with your NewebPay credentials
 ```
 
-環境變數（只設定你需要的）：
+環境變數（只需設定用得到的部分）：
 
 | 變數 | 說明 |
-|------|------|
-| `NEWEBPAY_ENV` | `test` (預設) 或 `production` |
+|----------|-------------|
+| `NEWEBPAY_ENV` | `test`（預設）或 `production` |
 | **NDNF — 線上交易** | |
-| `NEWEBPAY_NDNF_MERCHANT_ID` | 線上交易商店代號 |
-| `NEWEBPAY_NDNF_HASH_KEY` | Hash Key (32 字元) |
-| `NEWEBPAY_NDNF_HASH_IV` | Hash IV (16 字元) |
+| `NEWEBPAY_NDNF_MERCHANT_ID` | 支付 API 使用的商店代號 |
+| `NEWEBPAY_NDNF_HASH_KEY` | Hash Key（32 字元） |
+| `NEWEBPAY_NDNF_HASH_IV` | Hash IV（16 字元） |
 | **NDNP — 定期定額** | |
-| `NEWEBPAY_NDNP_MERCHANT_ID` | 定期定額商店代號 |
-| `NEWEBPAY_NDNP_HASH_KEY` | Hash Key (32 字元) |
-| `NEWEBPAY_NDNP_HASH_IV` | Hash IV (16 字元) |
+| `NEWEBPAY_NDNP_MERCHANT_ID` | 定期定額 API 使用的商店代號 |
+| `NEWEBPAY_NDNP_HASH_KEY` | Hash Key（32 字元） |
+| `NEWEBPAY_NDNP_HASH_IV` | Hash IV（16 字元） |
 
-> NDNF 和 NDNP 可能使用不同商店帳號。只需設定你要用的那組 — 未設定的 API 工具在呼叫時會回傳明確錯誤。
+> NDNF 與 NDNP 可能使用不同的商店帳號。只需設定用得到的那一組；呼叫未設定的 API 對應的工具時，會回報明確的錯誤。
 
 ### 啟動
 
@@ -86,9 +66,17 @@ cp .env.example .env
 python mcp_server.py
 ```
 
-### Claude Code 整合
+### 搭配 Claude Code 使用
 
-本專案包含 `.mcp.json` 自動發現設定。加入你的 Claude Code 設定：
+透過 Claude CLI 加入伺服器：
+
+```bash
+claude mcp add --transport stdio newebpay -e NEWEBPAY_ENV=test -e NEWEBPAY_NDNF_MERCHANT_ID=your-ndnf-merchant-id -e NEWEBPAY_NDNF_HASH_KEY=your-ndnf-hash-key -e NEWEBPAY_NDNF_HASH_IV=your-ndnf-hash-iv -- mcp-newebpay
+```
+
+若要使用定期定額工具，請以相同方式加入 `NEWEBPAY_NDNP_*` 變數。商店代號、Hash Key 與 Hash IV 請至藍新金流商店後台取得。
+
+由原始碼 checkout 執行時，本專案附有 `.mcp.json` 可供自動偵測。也可以加入你的 Claude Code 設定：
 
 ```json
 {
@@ -99,17 +87,60 @@ python mcp_server.py
       "cwd": "/path/to/mcp-newebpay",
       "env": {
         "NEWEBPAY_ENV": "test",
-        "NEWEBPAY_NDNF_MERCHANT_ID": "your_ndnf_merchant_id",
-        "NEWEBPAY_NDNF_HASH_KEY": "your_ndnf_hash_key",
-        "NEWEBPAY_NDNF_HASH_IV": "your_ndnf_hash_iv",
-        "NEWEBPAY_NDNP_MERCHANT_ID": "your_ndnp_merchant_id",
-        "NEWEBPAY_NDNP_HASH_KEY": "your_ndnp_hash_key",
-        "NEWEBPAY_NDNP_HASH_IV": "your_ndnp_hash_iv"
+        "NEWEBPAY_NDNF_MERCHANT_ID": "your-ndnf-merchant-id",
+        "NEWEBPAY_NDNF_HASH_KEY": "your-ndnf-hash-key",
+        "NEWEBPAY_NDNF_HASH_IV": "your-ndnf-hash-iv",
+        "NEWEBPAY_NDNP_MERCHANT_ID": "your-ndnp-merchant-id",
+        "NEWEBPAY_NDNP_HASH_KEY": "your-ndnp-hash-key",
+        "NEWEBPAY_NDNP_HASH_IV": "your-ndnp-hash-iv"
       }
     }
   }
 }
 ```
+
+### 搭配 Claude Desktop 使用
+
+加入你的 `claude_desktop_config.json`（需先執行 `pip install mcp-newebpay`）：
+
+```json
+{
+  "mcpServers": {
+    "newebpay": {
+      "command": "mcp-newebpay",
+      "env": {
+        "NEWEBPAY_ENV": "test",
+        "NEWEBPAY_NDNF_MERCHANT_ID": "your-ndnf-merchant-id",
+        "NEWEBPAY_NDNF_HASH_KEY": "your-ndnf-hash-key",
+        "NEWEBPAY_NDNF_HASH_IV": "your-ndnf-hash-iv",
+        "NEWEBPAY_NDNP_MERCHANT_ID": "your-ndnp-merchant-id",
+        "NEWEBPAY_NDNP_HASH_KEY": "your-ndnp-hash-key",
+        "NEWEBPAY_NDNP_HASH_IV": "your-ndnp-hash-iv"
+      }
+    }
+  }
+}
+```
+
+## 工具（8）
+
+### 支付工具（NDNF — 線上交易）
+
+| 工具 | API | 說明 |
+|------|-----|-------------|
+| `create_mpg_payment` | NPA-F01 | 建立交易並回傳加密的表單資料，供瀏覽器導向付款 |
+| `query_trade` | NPA-B02 | 查詢單筆交易狀態、付款與退款明細 |
+| `cancel_authorization` | NPA-B01 | 取消信用卡授權 |
+| `close_refund` | NPA-B031~34 | 請款、退款、取消請款或取消退款 |
+| `ewallet_refund` | NPA-B06 | 電子錢包退款（LINE Pay、台灣 Pay 等） |
+
+### 定期定額工具（NDNP — 信用卡定期定額）
+
+| 工具 | API | 說明 |
+|------|-----|-------------|
+| `create_period_payment` | NPA-B05 | 建立定期定額委託並回傳加密的表單資料，供瀏覽器導向授權 |
+| `alter_period_status` | NPA-B051 | 暫停、終止或重新啟動定期定額委託 |
+| `alter_period_content` | NPA-B052 | 修改委託金額、扣款週期或到期日 |
 
 ## 使用範例
 
